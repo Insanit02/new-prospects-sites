@@ -170,3 +170,31 @@ assert.equal(holidaySaved.verifiedWithGumroad, true);
 assert.equal(holidayBody.includes("product_id=Ss5btifrQmWB9vONScShFA%3D%3D"), true);
 assert.equal(holidayBody.includes("increment_uses_count=false"), true);
 assert.equal(readUnlock("holiday-card-addresses", holidayStore).productId, TOOLS["holiday-card-addresses"].productId);
+
+assert.equal(TOOLS["secret-santa-generator"].productId, "y-upHnU-Mfm5gUjyN_FdQw==");
+assert.equal(TOOLS["secret-santa-generator"].checkoutUrl, "https://prospectify0.gumroad.com/l/secret-santa-pro");
+assert.equal(TOOLS["secret-santa-generator"].priceUsd, 3);
+assert.equal(TOOLS["secret-santa-generator"].perEvent, false);
+assert.equal(isPlaceholder(TOOLS["secret-santa-generator"].productId), false);
+const santaStore = memory();
+let santaBody = "";
+const santaSaved = await verifyLicense("secret-santa-generator", KEY, {
+  store: santaStore,
+  fetch: async (_url, options) => {
+    santaBody = options.body.toString();
+    return { status: 200, json: async () => purchase() };
+  },
+});
+assert.equal(santaSaved.unlock, true);
+assert.equal(santaSaved.verifiedWithGumroad, true);
+assert.equal(santaBody.includes("product_id=y-upHnU-Mfm5gUjyN_FdQw%3D%3D"), true);
+assert.equal(santaBody.includes("increment_uses_count=false"), true);
+assert.equal(readUnlock("secret-santa-generator", santaStore).productId, TOOLS["secret-santa-generator"].productId);
+const santaRejected = await verifyLicense("secret-santa-generator", "not-a-key", {
+  store: memory(),
+  fetch: async () => {
+    throw new Error("invalid keys are not sent");
+  },
+});
+assert.equal(santaRejected.unlock, false);
+assert.match(santaRejected.message, /doesn't look like a Gumroad license key/);
