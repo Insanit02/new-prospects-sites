@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Secret Santa Generator with Exclusions — Draw Names Online | New Prospects</title>
+<meta name="description" content="Draw Secret Santa names in your browser, with exclusions and a private reveal link for each person. Free for 8 people. Pro is $3 once. Nothing is uploaded.">
+<link rel="canonical" href="https://insanit02.github.io/new-prospects-sites/secret-santa-generator/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#111827">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:site_name" content="New Prospects">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Secret Santa Generator with Exclusions — Draw Names Online | New Prospects">
+<meta property="og:description" content="Draw Secret Santa names in your browser, with exclusions and a private reveal link for each person. Free for 8 people. Pro is $3 once. Nothing is uploaded.">
+<meta property="og:url" content="https://insanit02.github.io/new-prospects-sites/secret-santa-generator/">
+<meta property="og:image" content="https://insanit02.github.io/new-prospects-sites/assets/og-image.png">
+<meta property="og:image:alt" content="New Prospects: websites and spreadsheet help for small businesses">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Secret Santa Generator with Exclusions — Draw Names Online | New Prospects">
+<meta name="twitter:description" content="Draw Secret Santa names in your browser, with exclusions and a private reveal link for each person. Free for 8 people. Pro is $3 once. Nothing is uploaded.">
+<meta name="twitter:image" content="https://insanit02.github.io/new-prospects-sites/assets/og-image.png">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/tools.css">
+<link rel="stylesheet" href="santa.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Secret Santa Generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://insanit02.github.io/new-prospects-sites/secret-santa-generator/","isAccessibleForFree":true,"browserRequirements":"Requires JavaScript. Names are processed locally and are not uploaded.","description":"Draws Secret Santa names in the browser, skips excluded pairs, and makes a private reveal link for each person. Names are not uploaded.","offers":[{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free: up to 8 people, exclusions, a budget and date, and a private reveal link for each person."},{"@type":"Offer","price":"3","priceCurrency":"USD","description":"Pro: $3 one time for unlimited people, printable fold-over reveal cards, last year's pairs as exclusions, and CSV export."}],"provider":{"@type":"Organization","name":"New Prospects","url":"https://insanit02.github.io/new-prospects-sites/","email":"newestprospects@gmail.com"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the Secret Santa draw work?","acceptedAnswer":{"@type":"Answer","text":"The page gives each person one other person and never their own name. Choices are shuffled in this browser with a randomized search. Pairs you exclude are skipped in both directions. If the rules cannot work, for example only two people who are excluded from each other, the page says so and does not invent a match."}},{"@type":"Question","name":"Are names uploaded, and who can see the matches?","acceptedAnswer":{"@type":"Answer","text":"No. Names, wish lists, and the draw stay in this browser. They are not uploaded to New Prospects, and this page does not collect email addresses. Closing the tab discards them. A reveal link has that one match inside the link, scrambled so it is not readable at a glance. It is not a password, and it is not encryption. Anyone with the link can open it. Send each link only to that person. Checking a license key sends the key to Gumroad, not the names."}},{"@type":"Question","name":"How do exclusions work?","acceptedAnswer":{"@type":"Answer","text":"Choose two people who should not buy for each other, such as a couple. The rule applies in both directions. Pro can also take last year's pairs, written as the giver then the receiver. That rule is one direction: that giver does not get the same person again. The other person can still draw them."}},{"@type":"Question","name":"How do I send the links?","acceptedAnswer":{"@type":"Answer","text":"After the draw, copy one link per person, or copy the whole list. The copied list is labeled with the giver's name only, so the matches are not written next to the names. This page does not send email or messages. You paste each link into whatever you already use. Reveal links work on the free generator."}},{"@type":"Question","name":"What is free, and what is Pro?","acceptedAnswer":{"@type":"Answer","text":"Free covers up to 8 people, exclusions, a group name, a budget, an exchange date, and a private reveal link for each person. The organizer does not see the matches unless Reveal all assignments is turned on. Pro is $3, one time: unlimited people, last year's pairs as extra exclusions, printable fold-over reveal cards, and CSV export of the draw. The draw still stays in the browser."}},{"@type":"Question","name":"How do the fold-over cards print?","acceptedAnswer":{"@type":"Answer","text":"Pro opens the browser print dialog. Each person gets one page. The top half is printed upside down and has the match, the budget, the date, and the wish list. The bottom half has the giver's name. Fold on the dashed line so the name is on the outside. Use letter paper, scale 100 percent, and turn headers and footers off. Print is part of Pro. The free generator shares matches with reveal links."}},{"@type":"Question","name":"Where is the license key checked?","acceptedAnswer":{"@type":"Answer","text":"Your browser asks Gumroad's public license API. New Prospects does not receive the key. A saved key stays in local storage on this device."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top"><div class="wrap"><a class="brand" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#111827"/><text x="32" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="30" fill="#fff">NP</text></svg>NEW PROSPECTS</a><nav aria-label="Main"><a href="../tools/">Tools</a><a href="../#services">Services</a><a href="../#pricing">Pricing</a><a href="../#contact">Contact</a></nav><a class="btn" href="../#contact">Contact</a></div></div>
+<main id="main">
+<div id="reveal" hidden>
+<div class="wrap">
+<article class="santa-card" id="reveal-card" hidden>
+<p class="eyebrow" id="reveal-group" hidden></p>
+<p class="for-whom" id="reveal-for"></p>
+<h1 id="reveal-heading" tabindex="-1">You're buying for: <span id="reveal-receiver"></span></h1>
+<dl>
+<div><dt>Budget</dt><dd id="reveal-budget"></dd></div>
+<div><dt>Exchange date</dt><dd id="reveal-date"></dd></div>
+<div><dt>Wish list</dt><dd id="reveal-notes"></dd></div>
+</dl>
+<p class="note">Anyone with this link can see this match. It is not a password. Don't post it where the whole group can see it. Names are not uploaded.</p>
+</article>
+<p id="reveal-error" class="warn" role="alert" tabindex="-1" hidden>This reveal link could not be read. It may have been cut off. Ask the organizer for a new link.</p>
+<p><a class="btn line" href="./">Make your own Secret Santa draw</a></p>
+</div>
+</div>
+
+<div id="app">
+<header class="hero"><div class="wrap">
+<h1>Secret Santa names, drawn in your browser</h1>
+<p class="lead">Add the group, exclude couples, and draw. Each person gets a private link that shows only their match. The organizer's screen stays secret unless you turn that off. Nothing is uploaded, and no email is collected.</p>
+<ul class="trust"><li>Free up to 8 people</li><li>Pro is $3, one time</li><li>No email collected</li></ul>
+</div></header>
+
+<section class="no-print"><div class="wrap tool">
+<div class="guarantee"><b>Names stay in this tab.</b> The list and the draw are not uploaded to New Prospects. Closing the tab discards them. A reveal link holds one match inside the link itself. A license check goes to Gumroad with the key only, not with the names.</div>
+
+<h2>How to use it</h2>
+<ol class="steps">
+<li><b>Add the people</b>Type a row for each person, paste one name per line, or try the example names. A wish list is optional. It shows on that person's reveal link.</li>
+<li><b>Exclude pairs</b>Pick two people who should not buy for each other. The rule goes both ways. Add a budget and an exchange date if you want them on the links.</li>
+<li><b>Draw and share</b>Copy one private link per person. Leave the organizer view secret. Free covers 8 people. Pro adds unlimited people, last year's pairs, printable cards, and a CSV.</li>
+</ol>
+
+<div id="unlock"></div>
+
+<h2>The group</h2>
+<div class="row-2">
+<div class="field"><label for="group-name">Group name (optional)</label><input id="group-name" type="text" autocomplete="off" placeholder="Example: office party"></div>
+<div class="field"><label for="budget">Budget (optional)</label><input id="budget" type="text" autocomplete="off" placeholder="$25"></div>
+<div class="field"><label for="exchange-date">Exchange date (optional)</label><input id="exchange-date" type="date"></div>
+</div>
+
+<h2>People</h2>
+<div id="people"></div>
+<div class="actions">
+<button type="button" class="btn line" id="add-person">Add a person</button>
+</div>
+<div class="field"><label for="paste-names">Or paste names, one per line</label><textarea id="paste-names" placeholder="Alex Rivera | cozy socks&#10;Jordan Lee | a novel"></textarea></div>
+<p class="note">A wish list can follow a vertical bar. Lines without a bar are names only. Pasted names are added to the rows above. Nothing is uploaded.</p>
+<div class="actions">
+<button type="button" class="btn line" id="add-pasted">Add these names</button>
+</div>
+
+<h2>Exclusions</h2>
+<p>Choose two people who must not draw each other, such as a couple. The block applies in both directions.</p>
+<div class="row-2">
+<div class="field"><label for="exclude-a">First person</label><select id="exclude-a"></select></div>
+<div class="field"><label for="exclude-b">Second person</label><select id="exclude-b"></select></div>
+</div>
+<div class="actions">
+<button type="button" class="btn line" id="add-exclusion">They must not draw each other</button>
+</div>
+<ul class="pair-list" id="exclusion-list"></ul>
+
+<h2>No repeat from last year</h2>
+<p class="note" id="last-year-note"></p>
+<div class="field"><label for="last-year">Last year's pairs, one per line</label><textarea id="last-year" aria-describedby="last-year-note" placeholder="Alex Rivera -> Sam Patel"></textarea></div>
+
+<div class="actions">
+<button type="button" class="btn" id="draw">Draw names</button>
+<button type="button" class="btn line" id="sample">Try example names</button>
+<button type="button" class="btn line" id="clear">Clear</button>
+</div>
+<p class="note" id="sample-note" hidden>Example data. These names are made up.</p>
+<p id="status" role="status" aria-live="polite"></p>
+<p id="error" class="warn" role="alert" hidden></p>
+</div></section>
+
+<section id="result" hidden><div class="wrap tool">
+<h2 id="result-heading" tabindex="-1">Private links</h2>
+<p>Each link opens this same page and shows one match. Copy a link for each giver. The list you copy is labeled with giver names only.</p>
+<div id="result-mount"></div>
+</div></section>
+
+<section class="alt no-print" id="faq"><div class="wrap">
+<h2>Frequently asked questions</h2>
+<details><summary>How does the Secret Santa draw work?</summary><p>The page gives each person one other person and never their own name. Choices are shuffled in this browser with a randomized search. Pairs you exclude are skipped in both directions. If the rules cannot work, for example only two people who are excluded from each other, the page says so and does not invent a match.</p></details>
+<details><summary>Are names uploaded, and who can see the matches?</summary><p>No. Names, wish lists, and the draw stay in this browser. They are not uploaded to New Prospects, and this page does not collect email addresses. Closing the tab discards them. A reveal link has that one match inside the link, scrambled so it is not readable at a glance. It is not a password, and it is not encryption. Anyone with the link can open it. Send each link only to that person. Checking a license key sends the key to Gumroad, not the names.</p></details>
+<details><summary>How do exclusions work?</summary><p>Choose two people who should not buy for each other, such as a couple. The rule applies in both directions. Pro can also take last year's pairs, written as the giver then the receiver. That rule is one direction: that giver does not get the same person again. The other person can still draw them.</p></details>
+<details><summary>How do I send the links?</summary><p>After the draw, copy one link per person, or copy the whole list. The copied list is labeled with the giver's name only, so the matches are not written next to the names. This page does not send email or messages. You paste each link into whatever you already use. Reveal links work on the free generator.</p></details>
+<details><summary>What is free, and what is Pro?</summary><p>Free covers up to 8 people, exclusions, a group name, a budget, an exchange date, and a private reveal link for each person. The organizer does not see the matches unless Reveal all assignments is turned on. Pro is $3, one time: unlimited people, last year's pairs as extra exclusions, printable fold-over reveal cards, and CSV export of the draw. The draw still stays in the browser.</p></details>
+<details><summary>How do the fold-over cards print?</summary><p>Pro opens the browser print dialog. Each person gets one page. The top half is printed upside down and has the match, the budget, the date, and the wish list. The bottom half has the giver's name. Fold on the dashed line so the name is on the outside. Use letter paper, scale 100 percent, and turn headers and footers off. Print is part of Pro. The free generator shares matches with reveal links.</p></details>
+<details><summary>Where is the license key checked?</summary><p>Your browser asks Gumroad's public license API. New Prospects does not receive the key. A saved key stays in local storage on this device.</p></details>
+</div></section>
+
+<section class="no-print" id="more-from"><div class="wrap">
+<h2>More from New Prospects</h2>
+<p class="sub">Other downloads from the same shop. They are separate from this tool.</p>
+<div class="grid">
+<div class="card"><h3>1099 vendor totals template</h3><div class="price">$12</div><p>A spreadsheet template for 1099 vendor totals.</p><a class="btn" href="https://prospectify0.gumroad.com/l/1099-vendor-totals" target="_blank" rel="noopener noreferrer">See it on Gumroad</a></div>
+<div class="card"><h3>Small-town brand expansion dataset</h3><div class="price">$19</div><p>A dataset for small-town brand expansion.</p><a class="btn" href="https://prospectify0.gumroad.com/l/small-town-brand-expansion" target="_blank" rel="noopener noreferrer">See it on Gumroad</a></div>
+</div>
+</div></section>
+
+<section class="alt no-print"><div class="wrap">
+<h2>Other browser tools</h2>
+<ul>
+<li><a href="../bank-statement-budget/">Bank statement budget</a></li>
+<li><a href="../wedding-seating-chart/">Wedding seating chart</a></li>
+<li><a href="../holiday-card-addresses/">Holiday card address labels</a></li>
+<li><a href="../scam-message-checker/">Scam message checker</a></li>
+<li><a href="../free-pdf-to-excel/">Free PDF to Excel</a></li>
+<li><a href="../tools/">All tools</a></li>
+</ul>
+</div></section>
+</div>
+</main>
+<div id="print-root" aria-hidden="true"></div>
+<footer><div class="wrap"><p style="margin:20px 0">&copy; 2026 New Prospects &middot; <a href="mailto:newestprospects@gmail.com">newestprospects@gmail.com</a> &middot; <a href="../tools/">All tools</a> &middot; <a href="../privacy.html">Privacy</a> &middot; <a href="../terms.html">Terms</a></p></div></footer>
+<script type="module">
+import("./app.js").catch(function () {
+  var status = document.getElementById("status");
+  if (status) status.textContent = "This Secret Santa tool did not load. Reload the page. Nothing was uploaded.";
+});
+</script>
+<noscript><div class="wrap"><p>This Secret Santa tool needs JavaScript. It would run in your browser. Names are not uploaded.</p></div></noscript>
+</body>
+</html>

@@ -60,6 +60,17 @@ export const TOOLS = {
     freeSummary: "Clean, de-duplicate and preview up to 25 addresses.",
     proSummary: "Unlimited addresses, printable Avery 5160/8160 and 5163 label sheets, return-address labels, and CSV export for mail merge.",
   },
+  "secret-santa-generator": {
+    id: "secret-santa-generator",
+    name: "Secret Santa Generator",
+    priceUsd: 3,
+    priceLabel: "$3 one-time",
+    productId: "y-upHnU-Mfm5gUjyN_FdQw==",
+    checkoutUrl: "https://prospectify0.gumroad.com/l/secret-santa-pro",
+    perEvent: false,
+    freeSummary: "Up to 8 people, exclusions, budget and date, and a private reveal link for each person.",
+    proSummary: "Unlimited participants, printable fold-over reveal cards, no-repeat-from-last-year exclusions, and CSV export of the draw.",
+  },
 };
 
 export function getTool(id) {
