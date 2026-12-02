@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Fix ZIP Codes Excel Dropped the Leading Zero | New Prospects</title>
+<meta name="description" content="Excel stores 02134 as 2134. Put the leading zero back with TEXT, fix ZIP+4, and stop a CSV open from dropping it. Free cleaner for 25 addresses.">
+<link rel="canonical" href="https://insanit02.github.io/new-prospects-sites/guides/fix-zip-codes-excel-dropped-leading-zero/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="theme-color" content="#111827">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:site_name" content="New Prospects">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to fix ZIP codes Excel dropped the leading zero (and stop it happening)">
+<meta property="og:description" content="02134 became 2134 because Excel stored a number. Restore it with TEXT, keep ZIP+4, and import the next CSV as text. A free cleaner does this for 25 addresses.">
+<meta property="og:url" content="https://insanit02.github.io/new-prospects-sites/guides/fix-zip-codes-excel-dropped-leading-zero/">
+<meta property="og:image" content="https://insanit02.github.io/new-prospects-sites/assets/og-image.png">
+<meta property="og:image:alt" content="New Prospects: websites and spreadsheet help for small businesses">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to fix ZIP codes Excel dropped the leading zero (and stop it happening)">
+<meta name="twitter:description" content="Put the leading zero back with TEXT, then import the next CSV as text so Excel stops dropping it. Free cleaner for 25 addresses.">
+<meta name="twitter:image" content="https://insanit02.github.io/new-prospects-sites/assets/og-image.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"How to fix ZIP codes Excel dropped the leading zero (and stop it happening)","datePublished":"2026-12-02","dateModified":"2026-12-02","author":{"@type":"Organization","name":"New Prospects"},"publisher":{"@type":"Organization","name":"New Prospects"},"description":"Excel stores 02134 as 2134. Put the leading zero back with TEXT, fix ZIP+4, and stop a CSV open from dropping it. Free cleaner for 25 addresses.","mainEntityOfPage":"https://insanit02.github.io/new-prospects-sites/guides/fix-zip-codes-excel-dropped-leading-zero/","image":"https://insanit02.github.io/new-prospects-sites/assets/og-image.png"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"HowTo","name":"How to fix ZIP codes Excel dropped the leading zero","description":"Restore a US ZIP code Excel stored as a number, paste the result as text, and import the next CSV so the leading zero stays.","step":[{"@type":"HowToStep","position":1,"name":"Check the formula bar","text":"Click the ZIP cell. If the formula bar shows 2134 while the code should be 02134, Excel stored a number and dropped the leading zero. A CSV opened by double-click or with File, Open is the usual cause. If you have not saved, close without saving so the original file keeps the zero.","url":"https://insanit02.github.io/new-prospects-sites/guides/fix-zip-codes-excel-dropped-leading-zero/#why"},{"@type":"HowToStep","position":2,"name":"Restore a 5-digit ZIP with TEXT","text":"In the next column, enter =TEXT(A2,\"00000\"). 2134 becomes 02134, 901 becomes 00901, and 10001 stays 10001. Use =IF(A2=\"\",\"\",TEXT(A2,\"00000\")) so a blank does not become 00000. The same formula works in Google Sheets. Format Cells, Special, Zip Code only changes the display; the formula bar still shows the shorter number.","url":"https://insanit02.github.io/new-prospects-sites/guides/fix-zip-codes-excel-dropped-leading-zero/#fix"},{"@type":"HowToStep","position":3,"name":"Restore ZIP+4 when the hyphen is gone","text":"If the formula bar is a number longer than 5 digits, use =TEXT(A2,\"00000-0000\"). 21341234 becomes 02134-1234, and 9011234 becomes 00901-1234. If the cell already contains a hyphen, it is text: pad the digits before the hyphen instead.","url":"https://insanit02.github.io/new-prospects-sites/guides/fix-zip-codes-excel-dropped-leading-zero/#zip4"},{"@type":"HowToStep","position":4,"name":"Paste values","text":"Copy the formula cells and paste values over them so each cell holds the text 02134, not a formula. Leave the number-stored-as-text warning in place. Converting those cells back to numbers drops the zero again.","url":"https://insanit02.github.io/new-prospects-sites/guides/fix-zip-codes-excel-dropped-leading-zero/#paste"},{"@type":"HowToStep","position":5,"name":"Import the next CSV as text","text":"Use Data, From Text/CSV, set the ZIP column to Text, and choose Replace current so Excel reads the file as text. In Google Sheets, set the column to Plain text before pasting, or uncheck Convert text to numbers, dates, and formulas on import.","url":"https://insanit02.github.io/new-prospects-sites/guides/fix-zip-codes-excel-dropped-leading-zero/#prevent"},{"@type":"HowToStep","position":6,"name":"Or clean the list in the browser","text":"Paste or import the addresses into the New Prospects Holiday Card Address Cleaner and click Clean addresses. On a US address, 2134 becomes 02134 and 21341234 becomes 02134-1234. Free covers up to 25 addresses.","url":"https://insanit02.github.io/new-prospects-sites/guides/fix-zip-codes-excel-dropped-leading-zero/#cleaner"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does Excel drop the leading zero from a ZIP code?","acceptedAnswer":{"@type":"Answer","text":"Excel stores 02134 as the number 2134. A number has no leading zero. Opening a CSV by double-clicking it, or with File, Open, is the usual way the column gets guessed as numbers. Saving afterward overwrites the CSV."}},{"@type":"Question","name":"Will Format Cells, Special, Zip Code fix the stored ZIP?","acceptedAnswer":{"@type":"Answer","text":"It changes the display, so 2134 looks like 02134 on screen and on an Excel printout. The formula bar still shows 2134. A CSV save and many mail merges write that stored number, so the zero is missing again. Zip Code and Zip Code + 4 are listed only when the locale is English (United States)."}},{"@type":"Question","name":"Which formula restores a 5-digit ZIP?","acceptedAnswer":{"@type":"Answer","text":"Use =TEXT(A2,\"00000\"). The number 2134 becomes 02134, and 901 becomes 00901. A ZIP that was already 10001 stays 10001. Wrap it as =IF(A2=\"\",\"\",TEXT(A2,\"00000\")) so a blank cell does not become 00000. Then paste values."}},{"@type":"Question","name":"Which formula restores ZIP+4?","acceptedAnswer":{"@type":"Answer","text":"When the formula bar is a number longer than 5 digits, use =TEXT(A2,\"00000-0000\"). The number 21341234 becomes 02134-1234, and 9011234 becomes 00901-1234. A cell that already contains a hyphen is text, and that formula returns an error. Pad the digits before the hyphen with TEXT, LEFT, FIND, and MID, as shown above, for a value such as 2134-1234."}},{"@type":"Question","name":"How do I stop Excel from dropping the zero on the next CSV?","acceptedAnswer":{"@type":"Answer","text":"Use Data, From Text/CSV, open the query editor, set the ZIP column's data type to Text, and choose Replace current so Excel does not convert the column to numbers first. In Excel 2016, the text import wizard's column format Text does the same job. On Excel for Microsoft 365 and Excel 2024 for Windows, File, Options, Data can turn off Remove leading zeros and convert to a number."}},{"@type":"Question","name":"What is the Google Sheets equivalent?","acceptedAnswer":{"@type":"Answer","text":"The same TEXT formulas work in Google Sheets. Before pasting, select the column and choose Format, Number, Plain text. When you import a CSV, uncheck Convert text to numbers, dates, and formulas. A leading apostrophe, such as '02134, also stores the code as text. Paste values with Edit, Paste special, Values only."}},{"@type":"Question","name":"What does the Holiday Card Address Cleaner restore, and what is free?","acceptedAnswer":{"@type":"Answer","text":"On a US address, cleaning turns 2134 into 02134 and 21341234 into 02134-1234. A value that contains a letter is flagged and not rebuilt. Seven digits, such as 9011234, are flagged and left as typed. Free cleans, flags, and de-duplicates up to 25 addresses, and shows an on-screen preview of the first label sheet. Pro is $5, one time: unlimited addresses, printable Avery 5160 / 8160 and Avery 5163 sheets, a return-address sheet, and CSV or Excel export."}}]}
+</script>
+<style>
+article{max-width:760px;margin:0 auto;padding:30px 5% 50px}
+article h1{font-size:clamp(26px,4.5vw,38px);line-height:1.2}
+article h2{font-size:clamp(22px,3vw,28px);margin:32px 0 8px}
+article li{margin:0 0 8px}
+pre,code{background:#f3f4f6;border-radius:6px}
+code{padding:1px 5px;font-size:.92em}
+pre{padding:12px 14px;overflow-x:auto;font-size:.92em;line-height:1.45}
+.cta{margin:18px 0}
+.callout{border:1px solid #e5e7eb;border-left:4px solid #2563eb;background:#f6f7f9;padding:14px 16px;border-radius:8px;margin:22px 0}
+article .tag{display:inline-block;background:#eef2ff;color:#1e3a8a;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top"><div class="wrap"><a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#111827"/><text x="32" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="30" fill="#fff">NP</text></svg>NEW PROSPECTS</a><nav aria-label="Main"><a href="../../tools/">Tools</a><a href="../">Guides</a><a href="../../#services">Services</a><a href="../../#pricing">Pricing</a><a href="../../#contact">Contact</a></nav><a class="btn" href="../../#contact">Contact</a></div></div>
+<main id="main"><article>
+<p><span class="tag">Guide</span> &nbsp; <a href="../">All guides</a> &nbsp; Updated <time datetime="2026-12-02">December 2, 2026</time></p>
+<h1>How to fix ZIP codes Excel dropped the leading zero (and stop it happening)</h1>
+<p>A ZIP code is text that happens to use digits. Excel stores <code>02134</code> as the number <code>2134</code>, and the leading zero is gone from the cell. This page puts it back in Excel and in Google Sheets, then shows how to open the next CSV so the zero stays.</p>
+<div class="callout"><b>A list of addresses.</b> The free <a href="../../holiday-card-addresses/">New Prospects Holiday Card Address Cleaner</a> restores these zeros when you paste or import the list and click <b>Clean addresses</b>. Free cleans, flags, and de-duplicates up to 25 addresses, and shows an on-screen preview of the first label sheet. Pro is <b>$5, one time</b>, on <a href="https://prospectify0.gumroad.com/l/holiday-address-labels-pro">Gumroad</a>: unlimited addresses, printable Avery 5160 / 8160 and Avery 5163 sheets, a return-address sheet, and CSV or Excel export. Addresses are not uploaded.</div>
+<div class="cta"><a class="btn" href="../../holiday-card-addresses/">Open the address cleaner</a><a class="btn line" href="https://prospectify0.gumroad.com/l/holiday-address-labels-pro">Unlock Pro ($5 once)</a></div>
+
+<h2 id="why">Why the zero disappears</h2>
+<p>The CSV file still has the zero. Open it in a text editor and <code>02134</code> is there. Excel's General format then reads a column of digits as numbers. A number has no leading zeros, so the formula bar shows <code>2134</code>. That is the stored value, not a display glitch.</p>
+<p>Double-clicking the CSV is the usual path. <b>File &gt; Open</b> on a <code>.csv</code> does the same guess. Codes that start with 0 are the ones that change:</p>
+<ul>
+<li>New England: Connecticut, Maine, Massachusetts, New Hampshire, Rhode Island, and Vermont</li>
+<li>New Jersey</li>
+<li>Puerto Rico and the U.S. Virgin Islands, which can lose two zeros (<code>00901</code> becomes <code>901</code>)</li>
+<li>Armed Forces Europe (AE) codes that start with 09</li>
+</ul>
+<div class="tbl"><table>
+<thead><tr><th>In the CSV</th><th>Formula bar after Excel opens it</th></tr></thead>
+<tbody>
+<tr><td>02134</td><td>2134</td></tr>
+<tr><td>07030</td><td>7030</td></tr>
+<tr><td>00901</td><td>901</td></tr>
+<tr><td>10001</td><td>10001, unchanged</td></tr>
+<tr><td>02134-1234</td><td>02134-1234, usually kept, because the hyphen makes it text</td></tr>
+</tbody>
+</table></div>
+<p>If you have not saved since Excel opened the file, close it and discard the changes. The CSV on disk still has the zeros. Check in a text editor. If you already saved, the file itself now says <code>2134</code>, and the formulas below rebuild the zero from the digits that remain.</p>
+<p>A normal ZIP is at most nine digits, so Excel does not turn it into scientific notation. If a cell literally reads <code>2.134E+04</code>, those characters are no longer the ZIP. <code>TEXT</code> cannot recover <code>02134</code> from that. Retype it from the source.</p>
+
+<h2 id="fix">Put a 5-digit ZIP back with TEXT</h2>
+<p>Put the damaged ZIP in column A. In B2, enter Microsoft's postal-code formula. It works in Excel and in Google Sheets:</p>
+<pre>=TEXT(A2,"00000")</pre>
+<p>A blank cell becomes <code>00000</code>. Fill down only where column A has a ZIP, or skip blanks:</p>
+<pre>=IF(A2="","",TEXT(A2,"00000"))</pre>
+<div class="tbl"><table>
+<thead><tr><th>Formula bar in A2</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>2134</td><td>02134</td></tr>
+<tr><td>7030</td><td>07030</td></tr>
+<tr><td>901</td><td>00901</td></tr>
+<tr><td>2134.0</td><td>02134</td></tr>
+<tr><td>10001</td><td>10001</td></tr>
+<tr><td>02134 (already text)</td><td>02134</td></tr>
+</tbody>
+</table></div>
+<p><code>TEXT</code> returns text. The formula bar of the result shows <code>02134</code>, zero included. The same formula on a column of ordinary 5-digit codes leaves <code>10001</code> as <code>10001</code>, so one fill-down covers a mixed US list. <a href="https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers">Microsoft's note on leading zeros</a> uses this formula for postal codes.</p>
+<p>Use <code>00000</code> only when the formula bar has 5 digits or fewer. On <code>21341234</code>, <code>TEXT(A2,"00000")</code> returns <code>21341234</code>. That value needs the ZIP+4 formula in the next section.</p>
+
+<h2 id="display">Format Cells &gt; Special &gt; Zip Code changes the display</h2>
+<p>Select the numbers, press <b>Ctrl+1</b> (on a Mac, <b>Command+1</b>), open the <b>Number</b> tab, and choose <b>Special</b>, then <b>Zip Code</b>. <b>Zip Code + 4</b> is the matching entry for a 9-digit number. The cell then looks like <code>02134</code>, and an Excel printout shows the zero.</p>
+<p>The formula bar still shows <code>2134</code>. That stored number is what a CSV save writes, what a copy into a text editor carries, and what many mail merges read. The zero is on screen for as long as this workbook's number format is in effect.</p>
+<p><b>Zip Code</b> and <b>Zip Code + 4</b> appear in that list only when the locale is English (United States). In another locale, a custom format of <code>00000</code> or <code>00000-0000</code> has the same display-only limit. <a href="https://support.microsoft.com/en-us/excel/display-numbers-as-postal-codes">Microsoft's postal-code formats</a> describe both entries. To store the zero, use <code>TEXT</code> and paste values.</p>
+<p>Formatting the column as <b>Text</b> after the damage also leaves <code>2134</code> in place. Text format applies to what you type or paste afterward.</p>
+
+<h2 id="zip4">ZIP+4</h2>
+<p>A ZIP+4 written with a hyphen, such as <code>02134-1234</code>, usually survives a double-click, because Excel will not store the hyphen as part of a number. Look at the formula bar before you change it.</p>
+<p>When the hyphen was never there, or Excel stored digits only, the formula bar is a longer number. <code>021341234</code> becomes <code>21341234</code>. <code>009011234</code> becomes <code>9011234</code>. Use:</p>
+<pre>=TEXT(A2,"00000-0000")</pre>
+<div class="tbl"><table>
+<thead><tr><th>Formula bar</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>21341234</td><td>02134-1234</td></tr>
+<tr><td>9011234</td><td>00901-1234</td></tr>
+<tr><td>100011234</td><td>10001-1234</td></tr>
+</tbody>
+</table></div>
+<p>One formula covers a column that mixes 5-digit ZIPs and digit-only ZIP+4, as long as every damaged cell is a plain number:</p>
+<pre>=IF(A2="","",IF(A2&gt;99999,TEXT(A2,"00000-0000"),TEXT(A2,"00000")))</pre>
+<p>Numbers of 1 to 5 digits are padded to five. Numbers of 7, 8, or 9 digits are padded to nine and hyphenated. A 6-digit number is not a US ZIP that only lost leading zeros. Check that row against the source.</p>
+<p>If the formula bar already contains a hyphen, the cell is text, and <code>TEXT(A2,"00000-0000")</code> returns a <code>#VALUE!</code> error. Pad the part before the hyphen. For <code>2134-1234</code>:</p>
+<pre>=TEXT(LEFT(A2,FIND("-",A2)-1),"00000")&amp;MID(A2,FIND("-",A2),5)</pre>
+<p><code>2134-1234</code> becomes <code>02134-1234</code>. <code>02134-1234</code> stays <code>02134-1234</code>. This is for a hyphen plus four digits. The same <code>TEXT</code>, <code>LEFT</code>, <code>FIND</code>, and <code>MID</code> formulas work in Google Sheets.</p>
+
+<h2 id="paste">Paste values</h2>
+<p>The formula still depends on column A. Copy the formula cells. On the Home tab, choose <b>Paste &gt; Paste Values</b> (Windows: <b>Ctrl+Alt+V</b>, then <b>V</b>). On a Mac, use <b>Edit &gt; Paste Special &gt; Values</b>. Paste onto the formula cells themselves. Each cell then holds the text <code>02134</code>.</p>
+<p>In Google Sheets, use <b>Edit &gt; Paste special &gt; Values only</b>, or <b>Ctrl+Shift+V</b> (<b>Cmd+Shift+V</b> on a Mac).</p>
+<p>Excel may show a green triangle, the "number stored as text" warning. Leave it. <b>Convert to Number</b> stores <code>2134</code> again and the zero is gone.</p>
+<p>Saving as CSV writes the text you see, including the zero. Opening that new CSV by double-clicking Excel can strip the zeros again. The next section is how to open it. An <code>.xlsx</code> workbook keeps the text without that extra step.</p>
+
+<h2 id="prevent">Stop it on the next CSV</h2>
+<p>Import the file. Opening it directly is what lets Excel guess.</p>
+<h3>Excel for Microsoft 365</h3>
+<ol>
+<li>On the <b>Data</b> tab, choose <b>From Text/CSV</b>. If that button is missing, use <b>Get Data &gt; From File &gt; From Text/CSV</b>.</li>
+<li>Select the file. In the preview, choose <b>Transform Data</b> (some versions say <b>Edit</b>).</li>
+<li>Select the ZIP column. On <b>Home &gt; Transform &gt; Data Type</b>, choose <b>Text</b>.</li>
+<li>Choose <b>Replace current</b> in the Change Column Type dialog. That replaces the detected number type. Adding a new step on top of a number conversion stores the text <code>2134</code> and the zero is still missing.</li>
+<li>Choose <b>Close &amp; Load</b>.</li>
+</ol>
+<p>This keeps a zero that is still in the file. If an earlier save already wrote <code>2134</code> into the CSV, Text import gives the text <code>2134</code>. Use <code>TEXT</code> to pad that column.</p>
+<p>Excel 2016: <b>Data &gt; Get External Data &gt; From Text</b>. Choose <b>Delimited</b>, then <b>Comma</b>. Select the ZIP column and set <b>Column data format</b> to <b>Text</b>, then finish. The header of that column should say Text before you close the wizard.</p>
+<p>Before you paste ZIPs into a sheet you already have, format that column as <b>Text</b> (<b>Ctrl+1</b>, Number, Text) and then paste. Pasting into a General column converts the codes on the way in. To type one code, start with an apostrophe: <code>'02134</code>. The apostrophe shows in the formula bar and is not part of the value.</p>
+<p>On Excel for Microsoft 365 and Excel 2024 for Windows, <b>File &gt; Options &gt; Data</b> includes <b>Automatic data conversion</b>. Clear <b>Remove leading zeros and convert to a number</b>. Excel then keeps <code>00123</code> as text when you enter, paste, or load it. If that group is not under Data, look under <b>File &gt; Options &gt; Advanced</b>. A CSV open can also warn that a conversion is about to happen and let you open that file once without converting.</p>
+
+<h2 id="sheets">Google Sheets</h2>
+<p>The formulas above are the Sheets versions as well. <code>TEXT</code>, <code>IF</code>, <code>LEFT</code>, <code>FIND</code>, and <code>MID</code> take the same arguments for this job.</p>
+<pre>=TEXT(A2,"00000")
+=IF(A2="","",TEXT(A2,"00000"))
+=TEXT(A2,"00000-0000")</pre>
+<p>Sheets drops the zero in two places. Stop each one before the values are converted. Afterward, Plain text only displays the shorter number, and you still need <code>TEXT</code>.</p>
+<ul>
+<li><b>Paste.</b> Select the column first. <b>Format &gt; Number &gt; Plain text</b>. Then paste.</li>
+<li><b>Import.</b> <b>File &gt; Import &gt; Upload</b>. Uncheck <b>Convert text to numbers, dates, and formulas</b>. That box is on by default, and it is what turns <code>02134</code> into <code>2134</code>. Amounts in the same file stay as text too. Convert those columns after the ZIP column is safe.</li>
+<li><b>Typing.</b> Start with an apostrophe, <code>'02134</code>, or type into a column that is already Plain text.</li>
+</ul>
+<p>Then paste values: <b>Edit &gt; Paste special &gt; Values only</b>.</p>
+
+<h2 id="cleaner">Let the Holiday Card Address Cleaner restore them</h2>
+<p>The free <a href="../../holiday-card-addresses/">New Prospects Holiday Card Address Cleaner</a> is the holiday card address label tool. Paste rows, or choose the CSV or Excel file, then click <b>Clean addresses</b>. The file is read in the browser. It is not uploaded. Closing the tab discards the list.</p>
+<p>On a US address, cleaning writes the zero back:</p>
+<div class="tbl"><table>
+<thead><tr><th>What Excel left</th><th>After cleaning a US address</th></tr></thead>
+<tbody>
+<tr><td>2134</td><td>02134</td></tr>
+<tr><td>2134.0</td><td>02134</td></tr>
+<tr><td>901</td><td>00901</td></tr>
+<tr><td>21341234</td><td>02134-1234</td></tr>
+<tr><td>02134</td><td>02134, unchanged</td></tr>
+<tr><td>2.134E+04</td><td>not rebuilt; flagged</td></tr>
+<tr><td>9011234</td><td>not rebuilt; flagged</td></tr>
+</tbody>
+</table></div>
+<p>One to four digits are padded to five. Exactly eight digits become ZIP+4 with a leading zero. Nine digits gain a hyphen. A value that contains a letter is flagged <b>ZIP doesn't look valid</b> and is not rebuilt. Seven digits, such as <code>9011234</code> from <code>00901-1234</code>, are flagged and left as typed. The <code>TEXT</code> formula above can rebuild that one. A short code that was never a leading-zero ZIP is padded too, so <code>1234</code> becomes <code>01234</code>. The page does not check that the ZIP matches the city. Canadian postal codes are not padded.</p>
+<div class="callout"><b>What is free.</b> Free cleans, flags, and de-duplicates up to 25 addresses, and shows an on-screen preview of the first label sheet. Pro is <b>$5, one time</b>: unlimited addresses, printable Avery 5160 / 8160 and Avery 5163 sheets, a return-address sheet, and CSV or Excel export. The list still stays in the browser.</div>
+<div class="cta"><a class="btn" href="../../holiday-card-addresses/">Open the address cleaner</a><a class="btn line" href="https://prospectify0.gumroad.com/l/holiday-address-labels-pro">Unlock Pro ($5 once)</a></div>
+<p>Printing the label sheet is the Pro step. Fixing the ZIP column with the formula on this page does not require it. The steps for a Google Contacts export and Avery 5160 sheets are in the <a href="../avery-5160-christmas-card-labels-google-contacts/">Avery 5160 label guide</a>.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Why does Excel drop the leading zero from a ZIP code?</summary><p>Excel stores 02134 as the number 2134. A number has no leading zero. Opening a CSV by double-clicking it, or with File, Open, is the usual way the column gets guessed as numbers. Saving afterward overwrites the CSV.</p></details>
+<details><summary>Will Format Cells, Special, Zip Code fix the stored ZIP?</summary><p>It changes the display, so 2134 looks like 02134 on screen and on an Excel printout. The formula bar still shows 2134. A CSV save and many mail merges write that stored number, so the zero is missing again. Zip Code and Zip Code + 4 are listed only when the locale is English (United States).</p></details>
+<details><summary>Which formula restores a 5-digit ZIP?</summary><p>Use =TEXT(A2,"00000"). The number 2134 becomes 02134, and 901 becomes 00901. A ZIP that was already 10001 stays 10001. Wrap it as =IF(A2="","",TEXT(A2,"00000")) so a blank cell does not become 00000. Then paste values.</p></details>
+<details><summary>Which formula restores ZIP+4?</summary><p>When the formula bar is a number longer than 5 digits, use =TEXT(A2,"00000-0000"). The number 21341234 becomes 02134-1234, and 9011234 becomes 00901-1234. A cell that already contains a hyphen is text, and that formula returns an error. Pad the digits before the hyphen with TEXT, LEFT, FIND, and MID, as shown above, for a value such as 2134-1234.</p></details>
+<details><summary>How do I stop Excel from dropping the zero on the next CSV?</summary><p>Use Data, From Text/CSV, open the query editor, set the ZIP column's data type to Text, and choose Replace current so Excel does not convert the column to numbers first. In Excel 2016, the text import wizard's column format Text does the same job. On Excel for Microsoft 365 and Excel 2024 for Windows, File, Options, Data can turn off Remove leading zeros and convert to a number.</p></details>
+<details><summary>What is the Google Sheets equivalent?</summary><p>The same TEXT formulas work in Google Sheets. Before pasting, select the column and choose Format, Number, Plain text. When you import a CSV, uncheck Convert text to numbers, dates, and formulas. A leading apostrophe, such as '02134, also stores the code as text. Paste values with Edit, Paste special, Values only.</p></details>
+<details><summary>What does the Holiday Card Address Cleaner restore, and what is free?</summary><p>On a US address, cleaning turns 2134 into 02134 and 21341234 into 02134-1234. A value that contains a letter is flagged and not rebuilt. Seven digits, such as 9011234, are flagged and left as typed. Free cleans, flags, and de-duplicates up to 25 addresses, and shows an on-screen preview of the first label sheet. Pro is $5, one time: unlimited addresses, printable Avery 5160 / 8160 and Avery 5163 sheets, a return-address sheet, and CSV or Excel export.</p></details>
+<p>Related: <a href="../avery-5160-christmas-card-labels-google-contacts/">Avery 5160 labels from Google Contacts</a>.</p>
+</article></main>
+<footer><div class="wrap"><p style="margin:20px 0">&copy; 2026 New Prospects &middot; <a href="mailto:newestprospects@gmail.com">newestprospects@gmail.com</a> &middot; <a href="../">Guides</a> &middot; <a href="../../tools/">Tools</a> &middot; <a href="../../privacy.html">Privacy</a> &middot; <a href="../../terms.html">Terms</a></p></div></footer>
+</body>
+</html>
