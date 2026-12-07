@@ -16,8 +16,12 @@ import {
   parseCityStateZip,
   printSheetsHtml,
   takeFreeLimit,
+  summarizeTracker,
   toFlaggedCsv,
   toMailMergeCsv,
+  trackerEntry,
+  trackerHouseholdKey,
+  TRACKER_NOTE_MAX,
   undoMerge,
 } from "./clean.js";
 
@@ -235,5 +239,76 @@ assert.equal(flagged.split("\r\n").filter(Boolean).length, 2);
 
 const excluded = sample.rows.map((row, index) => (index === 0 ? { ...row, included: false } : row));
 assert.equal(duplicateGroups(excluded).some((group) => group.some((row) => row.name === "John Smith")), false);
+
+const smithKey = trackerHouseholdKey({
+  name: "John Smith",
+  street: "123 Main Street",
+  street2: "",
+  city: "Boston",
+  state: "MA",
+  zip: "02134",
+  country: "United States",
+});
+const smithAgain = trackerHouseholdKey({
+  name: "john smith",
+  street: "123 main st",
+  street2: "",
+  city: "boston",
+  state: "ma",
+  zip: "02134-1234",
+  country: "",
+});
+assert.equal(smithKey, smithAgain);
+assert.equal(smithKey.includes("john smith"), true);
+assert.equal(smithKey.includes("123 main st"), true);
+assert.equal(smithKey.includes("02134"), true);
+assert.notEqual(trackerHouseholdKey({
+  name: "Jane Smith",
+  street: "123 Main Street",
+  city: "Boston",
+  state: "MA",
+  zip: "02134",
+  country: "",
+}), smithKey);
+const cleanedSmith = cleanRecord({
+  name: "JOHN SMITH",
+  street: "123 MAIN STREET",
+  city: "BOSTON",
+  state: "MASSACHUSETTS",
+  zip: "2134",
+  country: "USA",
+});
+assert.equal(trackerHouseholdKey(cleanedSmith), smithKey);
+
+assert.equal(trackerEntry({ note: "x".repeat(200) }).note.length, TRACKER_NOTE_MAX);
+assert.equal(trackerEntry({ sent: true, note: "  hello\nthere  " }).note, "hello there");
+assert.equal(trackerEntry(null).sent, false);
+
+const jane = { name: "Jane Smith", street: "9 Elm St", city: "Portland", state: "OR", zip: "97201" };
+const trackerRows = [cleanedSmith, jane];
+const trackerMap = {
+  [smithKey]: { sent: false, received: true, note: "thanks" },
+  [trackerHouseholdKey(jane)]: { sent: true, received: true, note: "" },
+};
+const trackerSummary = summarizeTracker(trackerRows, (row) => trackerMap[trackerHouseholdKey(row)]);
+assert.equal(trackerSummary.sent, 1);
+assert.equal(trackerSummary.received, 2);
+assert.equal(trackerSummary.sendBack, 1);
+assert.equal(trackerSummary.sendBackRows[0].name, "John Smith");
+
+const tracked = {
+  ...cleanedSmith,
+  cardSent: false,
+  cardReceived: true,
+  cardNote: "tea, set",
+};
+const trackedCsv = toFlaggedCsv([tracked]);
+assert.match(trackedCsv, /Sent,Received,Note/);
+assert.match(trackedCsv, /no,yes,"tea, set"/);
+const formulaNote = { ...tracked, cardNote: "=cmd" };
+assert.match(toFlaggedCsv([formulaNote]), /'=cmd/);
+const mergeTracked = toMailMergeCsv([{ ...tracked, included: true, cardSent: true, cardReceived: false, cardNote: "" }]);
+assert.match(mergeTracked, /Sent,Received,Note/);
+assert.match(mergeTracked, /yes,no,/);
 
 console.log("holiday-card-addresses tests passed");
