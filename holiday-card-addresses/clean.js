@@ -2,6 +2,7 @@
 // Nothing in this file sends an address anywhere.
 
 export const FREE_ADDRESS_LIMIT = 25;
+export const TRACKER_NOTE_MAX = 120;
 
 export const LABEL_FORMATS = {
   "5160": { id: "5160", name: "Avery 5160 / 8160", perSheet: 30, columns: 3, rows: 10 },
@@ -718,6 +719,69 @@ export function householdKey(row) {
   return `${street}|${zipKey}`;
 }
 
+function trackerPart(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function trackerZipKey(zip) {
+  const text = String(zip || "").trim();
+  const five = text.match(/^(\d{5})/);
+  if (five) return five[1];
+  return text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+const US_TRACKER_COUNTRIES = new Set(["united states", "united states of america", "us", "usa"]);
+
+// Stable id for card-sent / card-received marks. Name plus address, not the
+// row id, so a reload or a new import of the same household still matches.
+export function trackerHouseholdKey(row) {
+  if (!row) return "";
+  const name = trackerPart(row.name);
+  const street = normalizeStreet(row.street, row.street2);
+  const city = trackerPart(row.city);
+  const state = trackerPart(row.state);
+  const zip = trackerZipKey(row.zip);
+  const parts = [name, street, city, state, zip];
+  const country = trackerPart(row.country);
+  if (country && !US_TRACKER_COUNTRIES.has(country)) parts.push(country);
+  return parts.filter(Boolean).join("|");
+}
+
+export function trackerEntry(value) {
+  const source = value && typeof value === "object" ? value : {};
+  let note = String(source.note ?? source.cardNote ?? "");
+  note = note.replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
+  if (note.length > TRACKER_NOTE_MAX) note = note.slice(0, TRACKER_NOTE_MAX);
+  return {
+    sent: source.sent === true || source.cardSent === true,
+    received: source.received === true || source.cardReceived === true,
+    note,
+  };
+}
+
+export function summarizeTracker(rows, lookup) {
+  const read = typeof lookup === "function" ? lookup : () => trackerEntry(null);
+  let sent = 0;
+  let received = 0;
+  let sendBack = 0;
+  const sendBackRows = [];
+  (rows || []).forEach((row) => {
+    const entry = trackerEntry(read(row));
+    if (entry.sent) sent += 1;
+    if (entry.received) received += 1;
+    if (entry.received && !entry.sent) {
+      sendBack += 1;
+      sendBackRows.push(row);
+    }
+  });
+  return { sent, received, sendBack, sendBackRows };
+}
+
 export function duplicateGroups(rows) {
   const groups = new Map();
   rows.forEach((row) => {
@@ -864,16 +928,22 @@ function csvCell(value) {
   return text;
 }
 
+function trackerExportCells(row) {
+  const entry = trackerEntry(row);
+  return [entry.sent ? "yes" : "no", entry.received ? "yes" : "no", safeExport(entry.note)];
+}
+
 export function mailMergeAoa(rows) {
-  const data = [["Name", "Street", "Street 2", "City", "State", "ZIP", "Country"]];
+  const data = [["Name", "Street", "Street 2", "City", "State", "ZIP", "Country", "Sent", "Received", "Note"]];
   rows.filter((row) => row.included).forEach((row) => {
-    data.push([row.name, row.street, row.street2, row.city, row.state, row.zip, row.country].map((value) => (typeof value === "string" && /^[=+@\t]/.test(value) ? `'${value}` : value)));
+    const address = [row.name, row.street, row.street2, row.city, row.state, row.zip, row.country].map((value) => (typeof value === "string" && /^[=+@\t]/.test(value) ? `'${value}` : value));
+    data.push(address.concat(trackerExportCells(row)));
   });
   return data;
 }
 
 export function flaggedAoa(rows) {
-  const data = [["Name", "Street", "Street 2", "City", "State", "ZIP", "Country", "Included", "Flags", "Merged"]];
+  const data = [["Name", "Street", "Street 2", "City", "State", "ZIP", "Country", "Included", "Flags", "Merged", "Sent", "Received", "Note"]];
   rows.forEach((row) => {
     data.push([
       safeExport(row.name),
@@ -886,7 +956,7 @@ export function flaggedAoa(rows) {
       row.included ? "yes" : "no",
       row.flags.join("; "),
       String(row.mergedCount || 0),
-    ]);
+    ].concat(trackerExportCells(row)));
   });
   return data;
 }

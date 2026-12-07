@@ -4,21 +4,26 @@ import {
   LABEL_FORMATS,
   SAMPLE_CSV,
   SAMPLE_NOTE,
+  TRACKER_NOTE_MAX,
   applyEdit,
   duplicateGroups,
+  flaggedAoa,
   householdKey,
   householdLabel,
   labelPages,
   mergeRows,
   parseAddresses,
   summarizeRows,
+  summarizeTracker,
   toFlaggedCsv,
   toMailMergeCsv,
+  trackerEntry,
+  trackerHouseholdKey,
   undoMerge,
-  flaggedAoa,
 } from "./clean.js";
 
 const TOOL_ID = "holiday-card-addresses";
+const TRACKER_STORAGE_KEY = "np-holiday-card-tracker";
 const MAX_FILE = 5 * 1024 * 1024;
 const FIELDS = [
   ["", "Skip this column"],
@@ -58,6 +63,9 @@ let skipped = new Set();
 let labelFormat = "5160";
 let returnText = "";
 let usingSample = false;
+let trackerStore = loadTrackerStore();
+let trackerSaveWarning = "";
+const ephemeralTracker = new Map();
 
 mountLicenseBox(document.getElementById("unlock"), {
   toolId: TOOL_ID,
@@ -268,6 +276,8 @@ function render() {
     wrap.appendChild(change);
   }
 
+  wrap.appendChild(trackerBlock(shown));
+
   duplicateGroups(shown).forEach((group) => {
     const key = householdKey(group[0]);
     if (skipped.has(key)) return;
@@ -311,7 +321,11 @@ function householdCard(group, key) {
     button.className = style === "ampersand" ? "btn" : "btn line";
     button.textContent = text;
     button.addEventListener("click", () => {
+      const prior = group.map((row) => trackerFor(row));
+      const keepId = group[0].id;
       allRows = mergeRows(allRows, group.map((row) => row.id), style);
+      const mergedRow = allRows.find((row) => row.id === keepId);
+      if (mergedRow) rememberMergedTracker(mergedRow, prior);
       render();
     });
     actions.appendChild(button);
@@ -329,10 +343,217 @@ function householdCard(group, key) {
   return card;
 }
 
+function loadTrackerStore() {
+  try {
+    const raw = localStorage.getItem(TRACKER_STORAGE_KEY);
+    if (!raw) return Object.create(null);
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== "object" || Array.isArray(data)) return Object.create(null);
+    const out = Object.create(null);
+    Object.entries(data).forEach(([key, value]) => {
+      if (typeof key !== "string" || !key || key.length > 2000) return;
+      const entry = trackerEntry(value);
+      if (entry.sent || entry.received || entry.note) out[key] = entry;
+    });
+    return out;
+  } catch {
+    return Object.create(null);
+  }
+}
+
+function persistTracker() {
+  try {
+    localStorage.setItem(TRACKER_STORAGE_KEY, JSON.stringify(trackerStore));
+    trackerSaveWarning = "";
+  } catch {
+    trackerSaveWarning = "This browser did not store the card tracker. Marks stay for this visit only and are not uploaded.";
+  }
+}
+
+function trackerFor(row) {
+  const key = trackerHouseholdKey(row);
+  if (!key) return ephemeralTracker.get(row.id) || trackerEntry(null);
+  return trackerStore[key] || trackerEntry(null);
+}
+
+function writeTracker(row, patch) {
+  const next = trackerEntry({ ...trackerFor(row), ...patch });
+  const key = trackerHouseholdKey(row);
+  const keep = next.sent || next.received || next.note;
+  if (!key) {
+    if (keep) ephemeralTracker.set(row.id, next);
+    else ephemeralTracker.delete(row.id);
+    return;
+  }
+  if (keep) trackerStore[key] = next;
+  else delete trackerStore[key];
+  persistTracker();
+}
+
+function moveTracker(previousKey, previous, updated) {
+  if (!previous.sent && !previous.received && !previous.note) return;
+  const nextKey = trackerHouseholdKey(updated);
+  if (previousKey && previousKey === nextKey) return;
+  if (previousKey) delete trackerStore[previousKey];
+  if (!nextKey) {
+    ephemeralTracker.set(updated.id, previous);
+    persistTracker();
+    return;
+  }
+  ephemeralTracker.delete(updated.id);
+  if (!trackerStore[nextKey]) trackerStore[nextKey] = previous;
+  persistTracker();
+}
+
+function rememberMergedTracker(mergedRow, prior) {
+  const key = trackerHouseholdKey(mergedRow);
+  if (!key || trackerStore[key]) return;
+  const combined = trackerEntry({
+    sent: prior.some((entry) => entry.sent),
+    received: prior.some((entry) => entry.received),
+    note: prior.map((entry) => entry.note).filter(Boolean).join("; "),
+  });
+  if (!combined.sent && !combined.received && !combined.note) return;
+  trackerStore[key] = combined;
+  persistTracker();
+}
+
+function rowsWithTracker(rows) {
+  return rows.map((row) => {
+    const entry = trackerFor(row);
+    return { ...row, cardSent: entry.sent, cardReceived: entry.received, cardNote: entry.note };
+  });
+}
+
+function householdTitle(row) {
+  return row.name || row.street || "Untitled household";
+}
+
+function trackerBlock(rows) {
+  const block = document.createElement("div");
+  block.className = "tracker";
+  const title = document.createElement("h3");
+  title.id = "tracker-heading";
+  title.textContent = "Holiday card tracker";
+  const help = document.createElement("p");
+  help.className = "note";
+  help.textContent = "Free on the rows this page is already showing. Card sent, card received, and the note stay in this browser, matched to the normalized name and address, and are not uploaded. The same household keeps its marks after a reload or a new import. Clear tracker deletes them from this device. This does not raise the 25-address limit.";
+  const summary = summarizeTracker(rows, (row) => trackerFor(row));
+  const bar = document.createElement("p");
+  bar.id = "tracker-summary";
+  bar.className = "tracker-bar";
+  bar.setAttribute("role", "status");
+  bar.setAttribute("aria-live", "polite");
+  bar.setAttribute("aria-label", "Holiday card tracker summary");
+  [
+    ["tracker-sent-count", summary.sent, "sent", ""],
+    ["tracker-received-count", summary.received, "received", ""],
+    ["tracker-send-back-count", summary.sendBack, "received, not sent", "send-back-count"],
+  ].forEach(([id, value, label, className]) => {
+    const item = document.createElement("span");
+    if (className) item.className = className;
+    const strong = document.createElement("b");
+    strong.id = id;
+    strong.textContent = String(value);
+    item.append(strong, document.createTextNode(` ${label}`));
+    bar.appendChild(item);
+  });
+  block.append(title, help, bar);
+  if (trackerSaveWarning) {
+    const warn = document.createElement("p");
+    warn.className = "warn";
+    warn.textContent = trackerSaveWarning;
+    block.appendChild(warn);
+  }
+  const list = document.createElement("div");
+  list.id = "send-back-list";
+  list.className = summary.sendBack ? "send-back-list" : "note";
+  const listTitle = document.createElement("h3");
+  listTitle.textContent = "Send back";
+  const listHelp = document.createElement("p");
+  listHelp.textContent = summary.sendBack
+    ? "A card was received from these households, and Card sent is still unchecked."
+    : "No received cards are waiting to be sent back.";
+  list.append(listTitle, listHelp);
+  if (summary.sendBack) {
+    const ul = document.createElement("ul");
+    summary.sendBackRows.forEach((row) => {
+      const li = document.createElement("li");
+      const place = [row.street, row.city, row.state, row.zip].filter(Boolean).join(", ");
+      li.textContent = place ? `${householdTitle(row)} — ${place}` : householdTitle(row);
+      ul.appendChild(li);
+    });
+    list.appendChild(ul);
+  }
+  block.appendChild(list);
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  const print = document.createElement("button");
+  print.type = "button";
+  print.id = "print-checklist";
+  print.className = "btn line";
+  print.textContent = "Print checklist";
+  print.addEventListener("click", () => printChecklist(rows));
+  const clear = document.createElement("button");
+  clear.type = "button";
+  clear.id = "clear-tracker";
+  clear.className = "btn line";
+  clear.textContent = "Clear tracker";
+  clear.addEventListener("click", () => {
+    const ok = window.confirm("Clear every saved card sent, card received, and note in this browser? The address list on this page stays. This cannot be undone.");
+    if (!ok) return;
+    trackerStore = Object.create(null);
+    ephemeralTracker.clear();
+    persistTracker();
+    render();
+  });
+  actions.append(print, clear);
+  block.appendChild(actions);
+  return block;
+}
+
+function trackerCheckCell(row, entry, kind) {
+  const td = document.createElement("td");
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.className = "tracker-check";
+  box.dataset.tracker = kind;
+  box.dataset.trackerKey = trackerHouseholdKey(row);
+  box.checked = !!entry[kind];
+  const who = row.name || "this household";
+  box.setAttribute("aria-label", kind === "sent" ? `Card sent to ${who}` : `Card received from ${who}`);
+  box.addEventListener("change", () => {
+    writeTracker(row, { [kind]: box.checked });
+    const key = trackerHouseholdKey(row);
+    render();
+    const again = [...document.querySelectorAll(`[data-tracker="${kind}"]`)].find((el) => el.dataset.trackerKey === key);
+    if (again) again.focus();
+  });
+  td.appendChild(box);
+  return td;
+}
+
+function trackerNoteCell(row, entry) {
+  const td = document.createElement("td");
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "tracker-note";
+  input.maxLength = TRACKER_NOTE_MAX;
+  input.value = entry.note;
+  input.autocomplete = "off";
+  input.placeholder = "Optional";
+  input.setAttribute("aria-label", `Note for ${row.name || "this household"}`);
+  input.addEventListener("input", () => {
+    writeTracker(row, { note: input.value });
+  });
+  td.appendChild(input);
+  return td;
+}
+
 function reviewTable(rows) {
   const table = document.createElement("table");
   const head = document.createElement("tr");
-  ["Include", "Name", "Street", "Street 2", "City", "State", "ZIP", "Country", "Flags"].forEach((label) => {
+  ["Include", "Name", "Card sent", "Card received", "Note", "Street", "Street 2", "City", "State", "ZIP", "Country", "Flags"].forEach((label) => {
     const th = document.createElement("th");
     th.scope = "col";
     th.textContent = label;
@@ -363,6 +584,8 @@ function reviewRow(row) {
   });
   include.appendChild(box);
   tr.appendChild(include);
+  const entry = trackerFor(row);
+  if (entry.received && !entry.sent) tr.classList.add("send-back-row");
   ["name", "street", "street2", "city", "state", "zip", "country"].forEach((field) => {
     const td = document.createElement("td");
     const input = document.createElement("input");
@@ -370,23 +593,42 @@ function reviewRow(row) {
     input.value = row[field] || "";
     input.setAttribute("aria-label", `${fieldLabel(field)} for ${row.name || "this row"}`);
     input.addEventListener("change", () => {
+      const previousKey = trackerHouseholdKey(row);
+      const previous = trackerFor(row);
       allRows = allRows.map((item) => (item.id === row.id ? applyEdit(item, field, input.value) : item));
+      const updated = allRows.find((item) => item.id === row.id);
+      if (updated) moveTracker(previousKey, previous, updated);
       render();
     });
     td.appendChild(input);
-    if (field === "name" && row.mergedCount) {
-      const note = document.createElement("div");
-      note.className = "note";
-      note.textContent = `Merged ${row.mergedCount + 1} addresses.`;
-      const undo = document.createElement("button");
-      undo.type = "button";
-      undo.className = "btn line";
-      undo.textContent = "Undo merge";
-      undo.addEventListener("click", () => {
-        allRows = undoMerge(allRows, row.id);
-        render();
-      });
-      td.append(note, undo);
+    if (field === "name") {
+      if (entry.received && !entry.sent) {
+        const tag = document.createElement("span");
+        tag.className = "send-back-tag";
+        tag.textContent = "Send back";
+        td.appendChild(tag);
+      }
+      if (row.mergedCount) {
+        const note = document.createElement("div");
+        note.className = "note";
+        note.textContent = `Merged ${row.mergedCount + 1} addresses.`;
+        const undo = document.createElement("button");
+        undo.type = "button";
+        undo.className = "btn line";
+        undo.textContent = "Undo merge";
+        undo.addEventListener("click", () => {
+          allRows = undoMerge(allRows, row.id);
+          render();
+        });
+        td.append(note, undo);
+      }
+      tr.appendChild(td);
+      tr.append(
+        trackerCheckCell(row, entry, "sent"),
+        trackerCheckCell(row, entry, "received"),
+        trackerNoteCell(row, entry),
+      );
+      return;
     }
     tr.appendChild(td);
   });
@@ -517,21 +759,23 @@ function exportBlock(rows, pro) {
   actions.className = "actions";
   const mail = document.createElement("button");
   mail.type = "button";
+  mail.id = "export-mail-merge";
   mail.className = "btn";
   mail.textContent = "Mail-merge CSV";
   mail.disabled = !pro;
   mail.addEventListener("click", () => {
     if (!isUnlocked(TOOL_ID)) return;
-    download("holiday-card-mail-merge.csv", new Blob([toMailMergeCsv(rows)], { type: "text/csv;charset=utf-8" }));
+    download("holiday-card-mail-merge.csv", new Blob([toMailMergeCsv(rowsWithTracker(rows))], { type: "text/csv;charset=utf-8" }));
   });
   const flags = document.createElement("button");
   flags.type = "button";
+  flags.id = "export-flagged-csv";
   flags.className = "btn line";
   flags.textContent = "CSV with flags";
   flags.disabled = !pro;
   flags.addEventListener("click", () => {
     if (!isUnlocked(TOOL_ID)) return;
-    download("holiday-card-addresses.csv", new Blob([toFlaggedCsv(rows)], { type: "text/csv;charset=utf-8" }));
+    download("holiday-card-addresses.csv", new Blob([toFlaggedCsv(rowsWithTracker(rows))], { type: "text/csv;charset=utf-8" }));
   });
   const xlsx = document.createElement("button");
   xlsx.type = "button";
@@ -541,18 +785,21 @@ function exportBlock(rows, pro) {
   xlsx.addEventListener("click", () => {
     if (!isUnlocked(TOOL_ID)) return;
     try {
-      download("holiday-card-addresses.xlsx", rowsToXlsx(rows));
+      download("holiday-card-addresses.xlsx", rowsToXlsx(rowsWithTracker(rows)));
     } catch (error) {
       showError("Excel could not be built in this browser. The CSV with flags still works if Pro is on.");
       console.error(error);
     }
   });
   actions.append(mail, flags, xlsx);
-  block.append(title, actions);
+  const columns = document.createElement("p");
+  columns.className = "note";
+  columns.textContent = "The CSV and Excel files include Sent, Received, and Note columns for the rows on this page. The file is built in this browser.";
+  block.append(title, actions, columns);
   if (!pro) {
     const lock = document.createElement("p");
     lock.className = "note";
-    lock.textContent = "Mail-merge CSV and the flag export are part of Pro. The file is built in this browser.";
+    lock.textContent = "Mail-merge CSV and the flag export are part of Pro.";
     block.appendChild(lock);
   }
   return block;
@@ -582,7 +829,57 @@ function labelElement(lines) {
 function printPages(pages, formatId) {
   els.printRoot.replaceChildren();
   pages.forEach((page) => els.printRoot.appendChild(sheetElement(page, formatId)));
+  document.body.classList.remove("checklist-print");
   document.body.classList.add("labels-print");
+  window.print();
+}
+
+function mailingLine(row) {
+  const place = [row.city, row.state].filter(Boolean).join(", ");
+  const cityLine = [place, row.zip].filter(Boolean).join(" ");
+  return [row.street, row.street2, cityLine].filter(Boolean).join(", ");
+}
+
+function printChecklist(rows) {
+  const tracked = rowsWithTracker(rows);
+  const summary = summarizeTracker(tracked, (row) => trackerEntry(row));
+  const root = document.createElement("div");
+  root.className = "checklist";
+  const title = document.createElement("h1");
+  title.textContent = "Holiday card checklist";
+  const counts = document.createElement("p");
+  counts.textContent = `${summary.sent} sent / ${summary.received} received / ${summary.sendBack} received, not sent.`;
+  const note = document.createElement("p");
+  note.textContent = "Send-back rows are listed first. Marks stay in this browser. New Prospects.";
+  const table = document.createElement("table");
+  const head = document.createElement("tr");
+  ["Name", "Address", "Sent", "Received", "Note", "Send back"].forEach((label) => {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = label;
+    head.appendChild(th);
+  });
+  const thead = document.createElement("thead");
+  thead.appendChild(head);
+  const tbody = document.createElement("tbody");
+  const sendBackIds = new Set(summary.sendBackRows.map((row) => row.id));
+  const ordered = tracked.filter((row) => sendBackIds.has(row.id)).concat(tracked.filter((row) => !sendBackIds.has(row.id)));
+  ordered.forEach((row) => {
+    const tr = document.createElement("tr");
+    const back = row.cardReceived && !row.cardSent;
+    if (back) tr.className = "send-back-row";
+    [row.name || "", mailingLine(row), row.cardSent ? "Yes" : "No", row.cardReceived ? "Yes" : "No", row.cardNote || "", back ? "Yes" : ""].forEach((value) => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.append(thead, tbody);
+  root.append(title, counts, note, table);
+  els.printRoot.replaceChildren(root);
+  document.body.classList.remove("labels-print");
+  document.body.classList.add("checklist-print");
   window.print();
 }
 
@@ -639,7 +936,9 @@ function download(name, blob) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-window.addEventListener("afterprint", () => document.body.classList.remove("labels-print"));
+window.addEventListener("afterprint", () => {
+  document.body.classList.remove("labels-print", "checklist-print");
+});
 
 function setStatus(text) {
   els.status.textContent = text;

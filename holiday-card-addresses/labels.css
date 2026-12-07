@@ -58,6 +58,64 @@
 }
 .preview-clip .label { outline: 1px dashed #94a3b8; outline-offset: -1px; }
 
+.tracker-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+.tracker-bar b { font-size: 22px; margin-right: 4px; }
+.tracker-bar .send-back-count {
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+.send-back-list {
+  border: 1px solid #c2410c;
+  background: #fff7ed;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 10px 0 16px;
+}
+.tracker > h3 { margin: 8px 0; font-size: 22px; }
+#send-back-list h3,
+.send-back-list h3 { margin: 0 0 6px; font-size: 18px; }
+.send-back-list ul { margin: 8px 0 0; padding-left: 18px; }
+.send-back-tag {
+  display: inline-block;
+  margin-left: 6px;
+  background: #9a3412;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 8px;
+  vertical-align: middle;
+}
+tr.send-back-row { background: #fff7ed; }
+.tracker-check {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 10px;
+  accent-color: #1d4ed8;
+}
+.tracker-note {
+  width: 12rem;
+  max-width: 100%;
+  min-width: 8rem;
+  padding: 6px 8px;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+.addr-wrap { max-width: 100%; }
 .addr-wrap td { white-space: normal; vertical-align: top; }
 .addr-wrap input[type="text"] {
   width: 100%;
@@ -86,6 +144,9 @@
     height: calc(11in * 0.4);
   }
   .preview-clip .sheet { transform: scale(0.4); }
+  .tracker-bar { gap: 8px; }
+  .tracker-note { width: 9rem; min-width: 7rem; }
+  .tracker-check { margin: 12px; }
 }
 
 @media print {
@@ -102,4 +163,25 @@
   body.labels-print footer,
   body.labels-print main { display: none !important; }
   body.labels-print #print-root { display: block !important; }
+  body.checklist-print .top,
+  body.checklist-print footer,
+  body.checklist-print main { display: none !important; }
+  body.checklist-print #print-root { display: block !important; }
+  body.checklist-print .checklist {
+    padding: 0.5in;
+    color: #111;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  body.checklist-print .checklist h1 { font-size: 18pt; margin: 0 0 8px; }
+  body.checklist-print .checklist table { width: 100%; border-collapse: collapse; }
+  body.checklist-print .checklist th,
+  body.checklist-print .checklist td {
+    border: 1px solid #111;
+    padding: 4px 6px;
+    text-align: left;
+    vertical-align: top;
+    white-space: normal;
+    font-size: 11pt;
+  }
+  body.checklist-print .checklist tr.send-back-row { background: #fff3e0; }
 }
