@@ -438,6 +438,12 @@ function trackerBlock(rows) {
   const help = document.createElement("p");
   help.className = "note";
   help.textContent = "Free on the rows this page is already showing. Card sent, card received, and the note stay in this browser, matched to the normalized name and address, and are not uploaded. The same household keeps its marks after a reload or a new import. Clear tracker deletes them from this device. This does not raise the 25-address limit.";
+  const guide = document.createElement("p");
+  guide.className = "note";
+  const guideLink = document.createElement("a");
+  guideLink.href = "../guides/christmas-card-list-tracker/";
+  guideLink.textContent = "Guide: Christmas card list tracker";
+  guide.appendChild(guideLink);
   const summary = summarizeTracker(rows, (row) => trackerFor(row));
   const bar = document.createElement("p");
   bar.id = "tracker-summary";
@@ -458,7 +464,7 @@ function trackerBlock(rows) {
     item.append(strong, document.createTextNode(` ${label}`));
     bar.appendChild(item);
   });
-  block.append(title, help, bar);
+  block.append(title, help, guide, bar);
   if (trackerSaveWarning) {
     const warn = document.createElement("p");
     warn.className = "warn";
