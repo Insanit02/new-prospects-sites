@@ -206,5 +206,9 @@ assert.match(page, /You're buying for/);
 assert.match(home, /href="secret-santa-generator\/"/);
 assert.match(tools, /href="\.\.\/secret-santa-generator\/"/);
 assert.match(sitemap, /https:\/\/insanit02.github.io\/new-prospects-sites\/secret-santa-generator\//);
+assert.match(page, /href="\.\.\/guides\/white-elephant-gift-exchange-rules\/"/);
+assert.match(sitemap, /https:\/\/insanit02.github.io\/new-prospects-sites\/guides\/white-elephant-gift-exchange-rules\//);
+const santaGuide = readFileSync(new URL("../guides/secret-santa-with-exclusions/index.html", import.meta.url), "utf8");
+assert.match(santaGuide, /href="\.\.\/white-elephant-gift-exchange-rules\/"/);
 
 console.log("secret-santa-generator tests passed");
